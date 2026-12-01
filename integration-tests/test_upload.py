@@ -98,7 +98,7 @@ def test_upload_wrong_content_type(insights_client, tmp_path):
 
 
 @pytest.mark.tier1
-def test_upload_too_large_archive(insights_client, tmp_path):
+def test_upload_too_large_archive(insights_client, tmp_path, test_config):
     """
     :id: a71c2b00-a472-4070-8dc8-f66dc9467c10
     :title: Test Upload of Too Large Archive
@@ -116,6 +116,13 @@ def test_upload_too_large_archive(insights_client, tmp_path):
         2. A large archive is created in the temporary directory
         3. The upload process fails with an appropriate message
     """
+    if "satellite-capsule" in test_config.environment:
+        # Workaround: Satellite Capsule 6.19 did not drain the request body for this oversized
+        # payload, so the client hit the default 120s write timeout before any HTTP response was
+        # returned. Use a longer timeout to give the Capsule a chance to respond.
+        insights_client.config.http_timeout = 600
+        insights_client.config.save()
+
     insights_client.register()
     assert loop_until(lambda: insights_client.is_registered)
 
