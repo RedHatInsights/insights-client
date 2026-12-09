@@ -132,6 +132,13 @@ def test_upload_too_large_archive(insights_client, tmp_path, test_config):
             )
         )
 
+    if "satellite-capsule" in test_config.environment:
+        # Workaround: Satellite Capsule 6.19 did not drain the request body for this oversized
+        # payload, so the client hit the default 120s write timeout before any HTTP response was
+        # returned. Use a longer timeout to give the Capsule a chance to respond.
+        insights_client.config.http_timeout = 600
+        insights_client.config.save()
+
     insights_client.register()
     assert loop_until(lambda: insights_client.is_registered)
 
