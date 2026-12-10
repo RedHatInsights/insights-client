@@ -20,9 +20,11 @@ Requires: pciutils
 %{?systemd_requires}
 Requires: python3-requests >= 2.6
 Requires: python3-PyYAML
+Requires: python3-magic
 Requires: python3-six
 Requires: python3dist(setuptools)
 Requires: coreutils
+Requires: ((selinux-policy >= 38.1.21-1) if selinux-policy)
 
 Requires: subscription-manager
 
@@ -34,6 +36,7 @@ BuildRequires: pam
 BuildRequires: meson
 BuildRequires: python3-pytest
 BuildRequires: systemd-rpm-macros
+Requires(post): policycoreutils-python-utils
 
 
 %description
@@ -46,6 +49,7 @@ Requires: insights-client
 Summary: The subpackage for Insights resource optimization service
 
 %description ros
+
 The ros subpackage add ros_collect configuration parameter to insights-client.conf file,
 the parameter is set to True by default. The system starts sending PCP archives to
 Resource Optimization service upon modifying ros_collect parameter to True.
@@ -55,12 +59,7 @@ Resource Optimization service upon modifying ros_collect parameter to True.
 
 
 %build
-%{meson} \
-    -Dpython=%{__python3} \
-%if (0%{?rhel} && 0%{?rhel} < 10)
-    -Dredhat_access_insights=true \
-%endif
-    %{nil}
+%{meson} -Dpython=%{__python3}
 %{meson_build}
 
 
@@ -83,6 +82,13 @@ if [ -d %{_sysconfdir}/motd.d ]; then
         else
             ln -sn %{_sysconfdir}/insights-client/insights-client.motd %{_sysconfdir}/motd.d/insights-client
         fi
+    fi
+fi
+
+if [ $1 -eq 2 ]; then
+    /usr/sbin/semanage permissive --list | grep -q 'insights_client_t'
+    if [ $? -eq 0 ]; then
+        /usr/sbin/semanage permissive --delete insights_client_t &>/dev/null
     fi
 fi
 
@@ -123,6 +129,10 @@ fi
 %postun ros
 sed -i '/### Begin insights-client-ros ###/,/### End insights-client-ros ###/d;/ros_collect=True/d' %{_sysconfdir}/insights-client/insights-client.conf
 
+%clean
+rm -rf %{buildroot}
+
+
 %files
 %config(noreplace) %{_sysconfdir}/insights-client/*.conf
 %{_sysconfdir}/insights-client/insights-client.motd
@@ -146,7 +156,9 @@ sed -i '/### Begin insights-client-ros ###/,/### End insights-client-ros ###/d;/
 %{_mandir}/man8/*.8.gz
 %{_mandir}/man5/*.5.gz
 
+
 %files ros
+
 
 %changelog
 {{{ git_dir_changelog }}}
