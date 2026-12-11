@@ -18,6 +18,15 @@ environment variables override the resolved values for local runs and real
 environments. See "Integration test configuration" in
 [README.md](README.md) for the full details.
 
+Integration tests should use expectations for the supported client and core
+delivery model on their qualification branch. Prefer branch-specific behavior
+over `core_version` forks for obsolete versions; retain version-reporting
+assertions and egg-content guards that enforce stream policy.
+
+The current `main` RPM package requires `insights-core >= 3.6.7` (see
+`insights-client.spec`). Verify branch floors against the supported compose and
+errata set before simplifying version-dependent expectations.
+
 ## Specifying insights-core
 
 By default, the installed insights-core package is used to run the insights-client test suite.
