@@ -10,7 +10,7 @@ import json
 import os
 import pytest
 from cloud_inventory import ensure_cloud_inventory
-from pytest_client_tools.util import Version, loop_until
+from pytest_client_tools.util import loop_until
 import glob
 
 pytestmark = pytest.mark.usefixtures("register_subman")
@@ -247,10 +247,8 @@ def test_client_diagnosis(insights_client, test_config):
         4. Verify the machine id in the diagnostic data matches the
             system's machine id
     :expectedresults:
-        1. The command fails with a return code of 1. On systems with
-            version 3.5.7 or higher, the output includes message
-            'Could not get diagnosis data.'. Otherwise, the output
-            includes message 'Unable to get diagnosis data: 404'
+        1. The command fails with a return code of 1 and the output includes
+            'Could not get diagnosis data.'
         2. The client is registered
         3. The command retrieves diagnostic data and the output contains
             machine id
@@ -264,10 +262,7 @@ def test_client_diagnosis(insights_client, test_config):
     # Running diagnosis on unregistered system returns appropriate error message
     diagnosis_result = insights_client.run("--diagnosis", check=False, selinux_context=None)
     assert diagnosis_result.returncode == 1
-    if insights_client.core_version >= Version(3, 5, 7):
-        assert "Could not get diagnosis data." in diagnosis_result.stdout
-    else:
-        assert "Unable to get diagnosis data: 404" in diagnosis_result.stdout
+    assert "Could not get diagnosis data." in diagnosis_result.stdout
     # Running diagnosis on registered system
     insights_client.register()
     assert loop_until(lambda: insights_client.is_registered)

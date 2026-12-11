@@ -8,9 +8,7 @@
 
 import pathlib
 import subprocess
-import sys
 import pytest
-from pytest_client_tools.util import Version
 
 PLAYBOOK_DIRECTORY = pathlib.Path(__file__).parent.absolute() / "playbooks"
 
@@ -52,15 +50,6 @@ def test_official_playbook(insights_client, filename: str):
         2. Subprocess executes successfully without errors
         3. Verifier's output matches original playbook content
     """
-    if (
-        sys.version_info >= (3, 12)
-        and insights_client.core_version < Version(3, 5, 2)
-        and filename == "bugs.yml"
-    ):
-        pytest.xfail(
-            f"Core {insights_client.core_version} suffers from CCT-1065, CCT-1101, CCT-1102."
-        )
-
     playbook_content: str = (PLAYBOOK_DIRECTORY / filename).read_text()
 
     result = subprocess.run(
