@@ -13,7 +13,7 @@ import subprocess
 import pytest
 from cloud_inventory import ensure_cloud_inventory
 from constants import INSIGHTS_CLIENT_LASTUPLOAD_FILE
-from pytest_client_tools.util import Version, loop_until
+from pytest_client_tools.util import loop_until
 
 
 @pytest.mark.usefixtures("register_subman")
@@ -198,22 +198,21 @@ def test_verify_logrotate_feature(insights_client):
 def test_insights_details_file_exists(insights_client):
     """
     :id: 2ccc8e00-0e76-47fd-bdb2-27998c0094ab
-    :title: Verify insights-client details file exists
+    :title: Verify insights-details.json is not recreated
     :description:
-        Verify that the file /var/lib/insights/insights-client.json
-        will not get recreated
+        Verify that /var/lib/insights/insights-details.json is not recreated
     :reference: https://issues.redhat.com/browse/CCT-1082
     :tags: Tier 1
     :steps:
         1. Register insights-client
-        2. Delete /var/lib/insights/insights-client.json if it exists
+        2. Delete /var/lib/insights/insights-details.json if it exists
         3. Run the --check-results command
-        4. Verify /var/lib/insights/insights-client.json is still not present
+        4. Verify /var/lib/insights/insights-details.json is still not present
     :expectedresults:
         1. Insights-client is registered
-        2. The file /var/lib/insights/insights-client.json does not exist
+        2. The file /var/lib/insights/insights-details.json does not exist
         3. The --check-results command is executed successfully
-        4. The file /var/lib/insights/insights-client.json does not exists
+        4. The file /var/lib/insights/insights-details.json does not exist
     """
     output_file = "/var/lib/insights/insights-details.json"
     insights_client.register(wait_for_registered=True)
@@ -225,8 +224,4 @@ def test_insights_details_file_exists(insights_client):
     with contextlib.suppress(FileNotFoundError):
         os.remove(output_file)
     insights_client.run("--check-results")
-    # Verify that insights-details.json is not remade on egg >= 3.6.2
-    if insights_client.core_version < Version(3, 6, 2):
-        assert os.path.isfile(output_file)
-    else:
-        assert not os.path.isfile(output_file)
+    assert not os.path.isfile(output_file)
