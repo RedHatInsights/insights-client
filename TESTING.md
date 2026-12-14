@@ -18,6 +18,18 @@ environment variables override the resolved values for local runs and real
 environments. See "Integration test configuration" in
 [README.md](README.md) for the full details.
 
+Integration tests should use expectations for the supported client and core
+delivery model on their qualification branch. Prefer branch-specific behavior
+over `core_version` forks for obsolete versions; retain version-reporting
+assertions and egg-content guards that detect legacy artifacts after RPM
+upgrades.
+
+The current `rhel-9-main` RPM package requires `insights-core >= 3.6.10.1-6`
+(see `insights-client.spec`). Keep the egg-content guard on rhel-9-main to catch
+leftovers from upgrades of systems that previously used the egg runtime. Verify
+branch floors against the supported compose and errata set before simplifying
+version-dependent expectations.
+
 ## Specifying insights-core
 
 By default, the installed insights-core package is used to run the insights-client test suite.
@@ -74,8 +86,7 @@ Proxy registration, proxy connection, and `test_official_playbook` are marked wi
 ## Universal `check_*` fixtures — FAIL vs ERROR in JUnit
 
 Integration tests use autouse fixtures whose names start with `check_`
-(e.g. `check_avcs`, `check_no_egg_content`). These run during pytest
-teardown after every test.
+(e.g. `check_avcs`, `check_no_egg_content`). These run during pytest teardown after every test.
 
 By default pytest reports any teardown exception as **ERROR**, which
 Jenkins, Polarion, and UMB gating interpret as "the harness broke" rather
