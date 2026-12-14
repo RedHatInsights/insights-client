@@ -78,6 +78,7 @@ def test_status_registered_only_locally(external_candlepin, insights_client, ext
     assert response.json()["total"] == 0
 
     registration_status = insights_client.run("--status", check=False, selinux_context=None)
+    # The 3.2.15 floor is below 3.5.7, so both local registration outcomes apply.
     if insights_client.core_version >= Version(3, 5, 7):
         assert "This host is registered.\n" == registration_status.stdout
         assert os.path.exists(REGISTERED_FILE)
@@ -120,6 +121,7 @@ def test_status_unregistered(external_candlepin, insights_client):
         assert registration_status.returncode == 1
         assert "Insights API says this machine is NOT registered." in registration_status.stdout
     else:
+        # The 3.2.15 floor is below 3.5.3, so both return-code behaviors apply.
         if insights_client.core_version >= Version(3, 5, 3):
             assert registration_status.returncode == 1
         else:

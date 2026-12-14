@@ -23,6 +23,11 @@ environments. See "Integration test configuration" in
 By default, we are using the `rpm.egg` to run insights-client test suite.
 By pointing the `EGG` environment variable to a different path, you can test custom eggs (the upstream HEAD, for example).
 
+When updating integration expectations, prefer branch-specific behavior over
+`core_version` forks. Keep a version fork only when its threshold is above the
+qualification branch's minimum supported Insights Core version, and explain
+why both paths remain supported.
+
 
 ## CI
 
@@ -74,7 +79,7 @@ Proxy registration, proxy connection, and `test_official_playbook` are marked wi
 ## Universal `check_*` fixtures — FAIL vs ERROR in JUnit
 
 Integration tests use autouse fixtures whose names start with `check_`
-(e.g. `check_avcs`, `check_no_egg_content`). These run during pytest
+(e.g. `check_avcs`). These run during pytest
 teardown after every test.
 
 By default pytest reports any teardown exception as **ERROR**, which
