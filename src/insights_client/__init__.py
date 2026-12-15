@@ -1,6 +1,6 @@
 """
- Gather and upload Insights data for
- Red Hat Insights
+Gather and upload Insights data for
+Red Hat Insights
 """
 
 from __future__ import print_function
