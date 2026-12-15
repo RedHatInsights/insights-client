@@ -20,7 +20,7 @@ def test_insights_client_version_in_inventory(insights_client, external_inventor
     :title: Verify insights-client version in Inventory
     :description:
         Ensure that running insights-client creates a new host entry in the
-        Inventory and includes both the insights-client and egg version information
+        Inventory and includes both the insights-client and core version information
     :tags: Tier 1
     :steps:
         1. Register the system with insights-client
@@ -29,7 +29,7 @@ def test_insights_client_version_in_inventory(insights_client, external_inventor
     :expectedresults:
         1. Insights-client is registered
         2. The system profile is retrieved from the Inventory
-        3. The system profile includes insights-client and egg version information
+        3. The system profile includes insights-client and core version information
     """
     insights_client.register()
     assert loop_until(lambda: insights_client.is_registered)

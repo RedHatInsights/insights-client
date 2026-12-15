@@ -9,7 +9,7 @@
 import contextlib
 import json
 import pytest
-from pytest_client_tools.util import Version, loop_until
+from pytest_client_tools.util import loop_until
 
 from constants import HOST_DETAILS
 from cloud_inventory import ensure_cloud_inventory
@@ -82,17 +82,13 @@ def test_client_checkin_unregistered(insights_client):
         2. Attempt to perform a check-in by running '--checkin'
     :expectedresults:
         1. Insights-client is unregistered successfully
-        2. The check-in fails with return code 1 and message 'Error: failed
-            to find host with matching machine-id'
+        2. The check-in fails with a nonzero return code and message
+            'This host is not registered'
     """
     with contextlib.suppress(Exception):
         insights_client.unregister()
     assert loop_until(lambda: not insights_client.is_registered)
 
     checkin_result = insights_client.run("--checkin", check=False)
-    if insights_client.core_version >= Version(3, 4, 25):
-        assert checkin_result.returncode > 0
-        assert "This host is not registered" in checkin_result.stdout
-    else:
-        assert checkin_result.returncode == 1
-        assert "Error: failed to find host with matching machine-id" in checkin_result.stdout
+    assert checkin_result.returncode > 0
+    assert "This host is not registered" in checkin_result.stdout

@@ -10,7 +10,7 @@ from constants import REGISTERED_FILE, UNREGISTERED_FILE, MACHINE_ID_FILE
 import contextlib
 import os
 import pytest
-from pytest_client_tools.util import Version, loop_until
+from pytest_client_tools.util import loop_until
 
 pytestmark = pytest.mark.usefixtures("register_subman")
 
@@ -64,10 +64,8 @@ def test_status_registered_only_locally(external_candlepin, insights_client, ext
         1. The client registers successfully
         2. Wait time completes without issues
         3. The host is deleted from the Inventory
-        4. On systems with version 3.5.7 and higher, output is "This host is
-            registered.", the registered file exists, the unregistered file
-            does not exist, and the machine ID file exists. Otherwise, output
-            is "This host is unregistered."
+        4. Output is "This host is registered.", the registered file exists,
+            the unregistered file does not exist, and the machine ID file exists.
     """
     insights_client.config.legacy_upload = False
     insights_client.register()
@@ -78,13 +76,10 @@ def test_status_registered_only_locally(external_candlepin, insights_client, ext
     assert response.json()["total"] == 0
 
     registration_status = insights_client.run("--status", check=False, selinux_context=None)
-    if insights_client.core_version >= Version(3, 5, 7):
-        assert "This host is registered.\n" == registration_status.stdout
-        assert os.path.exists(REGISTERED_FILE)
-        assert not os.path.exists(UNREGISTERED_FILE)
-        assert os.path.exists(MACHINE_ID_FILE)
-    else:
-        assert "This host is unregistered.\n" == registration_status.stdout
+    assert "This host is registered.\n" == registration_status.stdout
+    assert os.path.exists(REGISTERED_FILE)
+    assert not os.path.exists(UNREGISTERED_FILE)
+    assert os.path.exists(MACHINE_ID_FILE)
 
 
 @pytest.mark.tier1
@@ -104,9 +99,7 @@ def test_status_unregistered(external_candlepin, insights_client):
         1. The client unregisters successfully
         2. If 'legacy_upload' is True, return code is 1 and output contains
             "Insights API says this machine is NOT registered."
-            If 'legacy_upload' is False, on systems with version 3.5.3 and
-            higher, return code is 1 and output contains "This host is
-            unregistered.". Otherwise return code is 0 and output contains
+            If 'legacy_upload' is False, return code is 1 and output contains
             "This host is unregistered."
     """
     # running unregistration to ensure system is unregistered
@@ -119,8 +112,5 @@ def test_status_unregistered(external_candlepin, insights_client):
         assert registration_status.returncode == 1
         assert "Insights API says this machine is NOT registered." in registration_status.stdout
     else:
-        if insights_client.core_version >= Version(3, 5, 3):
-            assert registration_status.returncode == 1
-        else:
-            assert registration_status.returncode == 0
+        assert registration_status.returncode == 1
         assert "This host is unregistered.\n" == registration_status.stdout
