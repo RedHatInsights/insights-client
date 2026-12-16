@@ -119,9 +119,7 @@ allow insights_core_t user_devpts_t:chr_file { ioctl read write };
 
 @pytest.fixture(autouse=True)
 def check_no_egg_content():
-    """
-    Check that there is no egg-based content on the system.
-    """
+    """Catch legacy egg artifacts left behind by tests or RPM upgrades."""
     yield
     egg_based_directory = "/var/lib/insights/"
     allowed_files = [
