@@ -3,7 +3,6 @@ import subprocess
 
 import pytest
 
-
 _REPO_ROOT = pathlib.Path(__file__).parents[3]
 SED_FILE: pathlib.Path = _REPO_ROOT / "data" / ".exp.sed"
 

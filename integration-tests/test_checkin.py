@@ -84,14 +84,16 @@ def test_client_checkin_unregistered(insights_client):
         2. Attempt to perform a check-in by running '--checkin'
     :expectedresults:
         1. Insights-client is unregistered successfully
-        2. The check-in fails with return code 1 and message 'Error: failed
-            to find host with matching machine-id'
+        2. Cores 3.4.25 and newer return a nonzero code with
+            'This host is not registered'; older supported cores return 1
+            with 'Error: failed to find host with matching machine-id'
     """
     with contextlib.suppress(Exception):
         insights_client.unregister()
     assert loop_until(lambda: not insights_client.is_registered)
 
     checkin_result = insights_client.run("--checkin", check=False)
+    # The 3.2.15 floor is below 3.4.25, so both error behaviors remain in scope.
     if insights_client.core_version >= Version(3, 4, 25):
         assert checkin_result.returncode > 0
         assert "This host is not registered" in checkin_result.stdout

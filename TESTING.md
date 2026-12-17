@@ -23,6 +23,11 @@ environments. See "Integration test configuration" in
 By default, we are using the `rpm.egg` to run insights-client test suite.
 By pointing the `EGG` environment variable to a different path, you can test custom eggs (the upstream HEAD, for example).
 
+For each qualification branch, document the minimum supported Insights Core
+version. Prefer branch-specific expectations when the branch floor includes a
+behavior fix; keep a `core_version` fork only when its threshold is above that
+floor, with a comment explaining why both behaviors remain supported. Preserve
+egg runtime and file-presence checks on egg branches.
 
 ## CI
 

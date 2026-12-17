@@ -27,15 +27,16 @@ def test_unregister(insights_client):
         3. Confirm the client is unregistered
     :expectedresults:
         1. The client registers successfully
-        2. On systems with Insights Core version >= 3.5.11, the command outputs
-            "Successfully unregistered this host." Otherwise, the command
-            outputs "Successfully unregistered from the Red Hat Insights Service"
+        2. Core versions 3.5.11 and newer output "Successfully unregistered
+            this host." Older supported cores output "Successfully
+            unregistered from the Red Hat Insights Service".
         3. Client unregistration is confirmed
     """
     insights_client.register()
     assert loop_until(lambda: insights_client.is_registered)
 
     unregistration_status = insights_client.run("--unregister")
+    # The 3.2.15 floor is below 3.5.11, so both success messages remain in scope.
     if insights_client.core_version >= Version(3, 5, 11):
         assert "Successfully unregistered this host." in unregistration_status.stdout
     else:
@@ -63,9 +64,9 @@ def test_unregister_twice(insights_client):
         3. Attempt to unregister the client a second time
     :expectedresults:
         1. The client registers successfully
-        2. On systems with Insights Core version >= 3.5.11, the command outputs
-            "Successfully unregistered this host." Otherwise, the command
-            outputs "Successfully unregistered from the Red Hat Insights Service"
+        2. Core versions 3.5.11 and newer output "Successfully unregistered
+            this host." Older supported cores output "Successfully
+            unregistered from the Red Hat Insights Service".
         3. Command returns exit code 1 and outputs "This host is not registered,
             unregistration is not applicable."
     """
@@ -75,6 +76,7 @@ def test_unregister_twice(insights_client):
     # unregister once
     unregistration_status = insights_client.run("--unregister")
     assert loop_until(lambda: not insights_client.is_registered)
+    # The 3.2.15 floor is below 3.5.11, so both success messages remain in scope.
     if insights_client.core_version >= Version(3, 5, 11):
         assert "Successfully unregistered this host." in unregistration_status.stdout
     else:
