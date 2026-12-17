@@ -189,7 +189,7 @@ def test_register_unconfined_service_t_registration(insights_client, check_avcs)
 
 @pytest.mark.tier2
 def test_selinux_core_context(insights_client, check_avcs):
-    f"""
+    """
     :id: 27163bb4-ab05-421b-b471-b2ba655f3773
     :title: insights-client executed by insights-client.service or
         other service that transitions to insights_client_t
@@ -203,10 +203,10 @@ def test_selinux_core_context(insights_client, check_avcs):
     :reference: https://issues.redhat.com/browse/CCT-1719
     :steps:
         1. Register system using subscription-manager and insights-client (setup)
-        2. Change SELinux context type of '{REGISTERED_FILE}' to "shadow_t" (setup)
+        2. Change SELinux context type of '/etc/insights-client/.registered' to "shadow_t" (setup)
         3. Switch system to SELinux permissive mode (setup)
         4. Run insights-client --unregister in insights_client_t SELinux context
-        5. Look for denial about removing '{REGISTERED_FILE}' by
+        5. Look for denial about removing '/etc/insights-client/.registered' by
            a process with SELinux context insights_core_t
     :expectedresults:
         1. System is registered (setup)

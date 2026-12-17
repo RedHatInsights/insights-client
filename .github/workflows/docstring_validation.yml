@@ -1,5 +1,7 @@
 ---
-name: Test Docstrings Validation
+name: Test metadata validation
+permissions:
+  contents: read
 
 on:
   pull_request:
@@ -7,8 +9,8 @@ on:
       - "integration-tests/**"
 
 jobs:
-  betelgeuse:
-    name: "betelgeuse dry-run"
+  validate:
+    name: "validate test metadata"
     runs-on: ubuntu-latest
     container:
       image: fedora:latest
@@ -16,14 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Base setup for Betelgeuse
+      - name: Install beteljira
         run: |
           dnf --setopt install_weak_deps=False install -y \
-              python3-pip
-          python3 -m pip install betelgeuse
+              python3-pip git
+          python3 -m pip install git+https://github.com/RedHatQE/beteljira.git@main
 
-      - name: Run Betelgeuse
+      - name: Validate test metadata
         run: |
-          PYTHONPATH=integration-tests/ betelgeuse --config-module \
-            custom_betelgeuse_config test-case --dry-run \
-            integration-tests/ dryrun_project ./test_case.xml
+          beteljira validate ./integration-tests/
