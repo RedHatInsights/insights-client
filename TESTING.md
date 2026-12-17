@@ -90,7 +90,7 @@ Integration tests use autouse fixtures whose names start with `check_`
 teardown after every test.
 
 By default pytest reports any teardown exception as **ERROR**, which
-Jenkins, Polarion, and UMB gating interpret as "the harness broke" rather
+Jenkins and UMB gating interpret as "the harness broke" rather
 than "the test failed." This masks real product issues and can block
 gating pipelines.
 
