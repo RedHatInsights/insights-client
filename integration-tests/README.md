@@ -1,64 +1,32 @@
-# Running Betelgeuse
+# Running beteljira
+
+Integration test docstrings use the betelgeuse-compatible field format.
+Test cases and test results are recorded in Jira via
+[beteljira](https://github.com/RedHatQE/beteljira), the Betelgeuse successor.
+The Jira upload itself runs in CI, not from this directory.
 
 ### Docs:
-https://betelgeuse.readthedocs.io/en/stable/
-https://betelgeuse.readthedocs.io/en/stable/config.html
+https://github.com/RedHatQE/beteljira
 
-## Test-case command
-Command generates an XML file suited to be imported by the **Test Case XML Importer**. It reads the Python test suite source code and generates an XML file with all the information necessary.
+## Validating docstrings
 
-The `test-case` requires:
-
-- The path to the Python test suite source code
-- The Polarion project ID
-- The output XML file path (will be overwritten if exists)
-
-
-There should also be a custom config file specified for pythonpath for Betelgeuse to correctly read all the custom fields in the docstrings. The file is saved in integration-tests/custom_betelgeuse_config.py
-
-Example:
+`beteljira validate` checks the test docstrings without touching Jira:
 
 ```console
-$ PYTHONPATH=integration-tests/ \
-    betelgeuse --config-module \
-    custom_betelgeuse_config test-case \
-    integration-tests/ PROJECT ./test_case.xml
+$ python3 -m pip install git+https://github.com/RedHatQE/beteljira.git@main
+$ beteljira validate ./integration-tests/
 ```
 
-This will create a test_case.xml file in integration-tests/
+This is also enforced by the `docstring_validation` GitHub workflow on pull
+requests that touch `integration-tests/`.
 
-## Test-run command
-Command generates an XML file suited to be imported by the **Test Run XML Importer**.
+## Test docstrings
 
-It takes:
+Every test carries a betelgeuse-compatible docstring with at least:
 
-- A valid xUnit XML file
-- A Python test suite where test case IDs can be found
+- `:id:` — a unique UUID. This is a stable Jira lookup key; do not change an
+  existing unique `:id:`.
+- `:title:` — a short human-readable title.
 
-And generates a resulting XML file with all the information necessary.
-
-It requires:
-
-- The path to the xUnit XML file
-- The path to the Python test suite source code
-- The Polarion user ID
-- The Polarion project ID
-- The output XML file path (will be overwritten if exists)
-
-It is also highly recommended to use `--response-property` as it will then be easier to monitor the importer messages
-
-Example:
-
-```console
-$ PYTHONPATH=integration-tests/ \
-    betelgeuse test-run \
-    --response-property property_key=property_value \
-    junit.xml \
-    insights-client/integration-tests \
-    testuser \
-    betelgeuse-test-run.xml
-```
-
-NOTE:
-
-`--dry-run` can be used with `test-run` command when testing the functionality.
+`:id:` values must be unique across the suite. beteljira reads these fields
+to create/update Jira Test Cases and to record Test Results.
