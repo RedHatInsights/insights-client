@@ -10,7 +10,7 @@ import os
 import pytest
 import contextlib
 import subprocess
-from pytest_client_tools.util import Version, loop_until
+from pytest_client_tools.util import loop_until
 from constants import MACHINE_ID_FILE
 
 pytestmark = pytest.mark.usefixtures("register_subman")
@@ -219,9 +219,7 @@ def test_machineid_changes_on_new_registration(insights_client):
         1. Client is registered and machine ID stored
         2. The insights-client.timer is enabled and active
         3. Client successfully unregisters and machine is removed
-        4. After the registration on systems with version 3.3.16 and higher
-            the machine ID should stay the same, on lower versions the number
-            should change
+        4. The machine ID stays the same after re-registration
         5. The insights-client.timer is enabled and active
     """
     insights_client.register()
@@ -237,11 +235,7 @@ def test_machineid_changes_on_new_registration(insights_client):
         machine_id_new = f.read()
     assert_systemd_insights_client_timer_enabled_and_active()
 
-    if insights_client.core_version >= Version(3, 3, 16):
-        """after the new changes to CCT-161 machine-id stays the same"""
-        assert machine_id_new == machine_id_old
-    else:
-        assert machine_id_new != machine_id_old
+    assert machine_id_new == machine_id_old
 
 
 @pytest.mark.tier1

@@ -23,6 +23,14 @@ environments. See "Integration test configuration" in
 By default, we are using the `rpm.egg` to run insights-client test suite.
 By pointing the `EGG` environment variable to a different path, you can test custom eggs (the upstream HEAD, for example).
 
+Integration tests should prefer branch-specific expectations over `core_version`
+forks for versions below a branch's supported floor. Keep egg runtime and
+presence checks on egg branches.
+
+The current `rhel-10-egg` minimum expected Insights Core version is 3.5.13.
+Keep the insights-details behavior fork because its 3.6.2 threshold is above
+that floor.
+
 
 ## CI
 
