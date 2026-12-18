@@ -242,6 +242,7 @@ def test_machineid_changes_on_new_registration(insights_client):
         machine_id_new = f.read()
     assert_systemd_insights_client_timer_enabled_and_active()
 
+    # The 3.2.15 floor is below the 3.3.16 machine-ID behavior change.
     if insights_client.core_version >= Version(3, 3, 16):
         """after the new changes to CCT-161 machine-id stays the same"""
         assert machine_id_new == machine_id_old

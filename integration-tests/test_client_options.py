@@ -259,6 +259,7 @@ def test_client_diagnosis(insights_client):
     # Running diagnosis on unregistered system returns appropriate error message
     diagnosis_result = insights_client.run("--diagnosis", check=False, selinux_context=None)
     assert diagnosis_result.returncode == 1
+    # The 3.2.15 floor is below 3.5.7, so both diagnosis messages remain in scope.
     if insights_client.core_version >= Version(3, 5, 7):
         assert "Could not get diagnosis data." in diagnosis_result.stdout
     else:

@@ -8,17 +8,11 @@
 
 import pathlib
 import subprocess
-import sys
 import pytest
-
 
 PLAYBOOK_DIRECTORY = pathlib.Path(__file__).parent.absolute() / "playbooks"
 
 
-@pytest.mark.xfail(
-    condition=sys.version_info >= (3, 12),
-    reason="Verification is known to be broken on Python 3.12+",
-)
 @pytest.mark.parametrize(
     "filename",
     [

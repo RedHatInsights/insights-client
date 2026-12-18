@@ -92,6 +92,7 @@ def test_client_checkin_unregistered(insights_client):
     assert loop_until(lambda: not insights_client.is_registered)
 
     checkin_result = insights_client.run("--checkin", check=False)
+    # The 3.2.15 floor is below 3.4.25, so both error behaviors remain in scope.
     if insights_client.core_version >= Version(3, 4, 25):
         assert checkin_result.returncode > 0
         assert "This host is not registered" in checkin_result.stdout

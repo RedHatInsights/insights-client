@@ -225,7 +225,7 @@ def test_insights_details_file_exists(insights_client):
     with contextlib.suppress(FileNotFoundError):
         os.remove(output_file)
     insights_client.run("--check-results")
-    # Verify that insights-details.json is not remade on egg >= 3.6.2
+    # The 3.2.15 floor is below 3.6.2, so both file behaviors remain in scope.
     if insights_client.core_version < Version(3, 6, 2):
         assert os.path.isfile(output_file)
     else:
